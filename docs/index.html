@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="description" content="Share Android folders over Wi-Fi or hotspot. Find a local Stream Shelf Host and stream in your browser."><title>Stream Shelf — Android files on your screen</title>
+<link rel="stylesheet" href="style.css"><script defer src="finder.js"></script></head>
+<body><main>
+<nav><a class="brand" href="./"><i>▶</i> Stream Shelf</a><a href="#download">Downloads</a><a href="https://github.com/PranawKhandelwal/shelf">GitHub ↗</a></nav>
+<section class="hero"><div class="intro"><small>WI-FI &nbsp; / &nbsp; HOTSPOT</small><h1>Your phone.<br>Any screen.</h1>
+<p>Open a shared Android folder on this computer. Stream a movie, browse photos or send a file over your local network.</p>
+<button id="find">Find Host &nbsp; →</button> <a id="open" hidden>Open files ↗</a>
+<div role="status" id="result">Start Host 5.0.5 on the same network first.</div>
+<details id="manual"><summary>Use an address or change port</summary>
+<form><label>Host IP or local name<input id="ip" value="streamshelf.local" required autocomplete="off"></label><label>Port<input type="number" required min="1" max="65535" id="port" value="8080"></label><label><input type="checkbox" id="tls"> HTTPS</label><button>Open ↗</button></form>
+<p>Find Host checks the selected port over HTTP. To open an older or HTTPS share, enter the details shown on the phone.</p></details></div>
+<div class="art" aria-hidden="true"><div class="sun"></div><div class="bloom"></div><div class="phone"><div class="lens"></div><div class="stripe">● &nbsp; Sharing now</div><div class="folder"></div><b>Weekend trip</b><div class="line"></div></div><div class="screen"><div class="sky"><div class="mount"></div><span>▶</span></div><div class="bar">Ⅱ <em></em> ◀◀</div></div></div></section>
+<section id="download"><h2>Get the Android apps</h2><div class="cards">
+<article><small>01 &nbsp; / &nbsp; SHARE</small><h3>Host</h3><p>Choose a folder and start sharing. Manage uploads, network access and session analytics on the phone.</p><a class="pill" href="https://github.com/PranawKhandelwal/shelf/releases/download/v5.0.5/StreamShelfHost-5.0.5.apk">↓ &nbsp; Host 5.0.5 APK</a><div>Android 8+ · ARM</div></article>
+<article><small>02 &nbsp; / &nbsp; WATCH</small><h3>Receiver</h3><p>Find servers from an Android tablet or phone. Play with LibVLC, add subtitles or choose another app.</p><a class="pill" href="https://github.com/PranawKhandelwal/shelf/releases/download/v5.0.5/StreamShelfReceiver-5.0.1.apk">↓ &nbsp; Receiver 5.0.1 APK</a><div>Android 6+ · ARM</div></article>
+</div><p><a href="https://github.com/PranawKhandelwal/shelf/releases">All releases ↗</a> &nbsp; · &nbsp; <a href="https://github.com/PranawKhandelwal/shelf/blob/main/SHA256SUMS">Verify downloads ↗</a></p></section>
+<section class="help"><h2>Connect from a PC</h2>
+<p>Connect both devices to the same Wi-Fi or hotspot. Start sharing, then click <b>Find Host</b> above. Allow local network access if prompted. No desktop installation is needed.</p>
+<details><summary>How does discovery work?</summary><p>This page asks your browser to look up streamshelf.local and check a small Stream Shelf marker. No folder names or addresses are submitted to this website. Discovery is experimental. It looks for one named Host, without listing other network devices.</p></details>
+<details><summary>What if the browser blocks discovery?</summary><p>Try <a href="http://streamshelf.local:8080/">streamshelf.local:8080</a> for a default HTTP share. If multicast is blocked or multiple phones are sharing, use the exact IP and port from Host. Guest networks may isolate devices. Older Host builds and original SHTTPS need a direct address.</p></details>
+<details><summary>Who can access my files?</summary><p>Use a trusted network and share a specific folder. Allowed clients can read without a password and upload new files if enabled. HTTP is unencrypted. Stop sharing when finished.</p></details></section>
+<footer>Stream Shelf by <a href="https://github.com/PranawKhandelwal">PranawKhandelwal</a> · Built on <a href="https://github.com/truefedex/shttps">SHTTPS by Fedir Tsapana</a> · Playback by <a href="https://www.videolan.org/vlc/libvlc.html">VideoLAN LibVLC</a> · <a href="https://github.com/PranawKhandelwal/shelf#credits-and-license">Credits &amp; license</a></footer>
+</main></body></html>
+
