@@ -77,7 +77,7 @@ public class Host extends Frame {
   LinearLayout local=row(root);pill(local,"Open local file",accent,white,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),511));gap(local,7);LinearLayout tools=local;pill(tools,"Activity log",soft,accent,()->new AlertDialog.Builder(this).setTitle("Host activity").setMessage(history()).setPositiveButton("Close",null).show());gap(tools,6);if(live)pill(row(root),"Open browser",soft,accent,()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(w.url))));gap(root,10);LinearLayout banner=card(root,colors[1]);banner.setBackground(new Art(live?colors[3]:colors[1]));
   LinearLayout state=row(banner);icon(state,"Share",ink,0xccffffff,38);gap(state,9);txt(state,live?"Sharing now":addr.isEmpty()?"No local connection":"Sharing off",16,ink,true);
   gap(banner,7);txt(banner,live?w.url:addr.isEmpty()?"Join Wi-Fi or start a hotspot":uri.isEmpty()?"Select a folder":"Ready to share",wide?27:21,ink,true);
-  if(live&&w.url.startsWith("http:"))txt(banner,"PC finder  ·  pranawkhandelwal.github.io/shelf",14,ink,false);
+  if(live&&w.url.startsWith("http:"))txt(banner,"PC finder  ·  shelfhost.netlify.app",14,ink,false);
   if(live){Chronometer timer=new Chronometer(this);timer.setBase(w.started);timer.setFormat("Live for %s");timer.setTextColor(ink);timer.start();banner.addView(timer);}
   else txt(banner,addr.isEmpty()?"Join the same network as the player.":"Port "+port+"   ·   "+addr,15,ink,false);
   if(!live&&!addr.isEmpty()){LocalLinks.Link chosenLink=LocalLinks.selected(this,addr);if(chosenLink!=null){gap(banner,8);pill(banner,"Network  ·  "+chosenLink.iface+"   ▾",white,accent,this::selectLink);}}gap(banner,12);LinearLayout r=row(banner);

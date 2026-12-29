@@ -2,7 +2,7 @@
 
 **Share a folder from Android. Watch it on a tablet or open it on a PC.** Stream Shelf connects devices on the same Wi-Fi or hotspot. The phone serves the files directly. A PC only needs a web browser.
 
-[**Find a Host or download the apps**](https://pranawkhandelwal.github.io/shelf/) · [Releases](https://github.com/PranawKhandelwal/shelf/releases) · [Checksums](SHA256SUMS)
+[**Website and downloads**](https://pranawkhandelwal.github.io/stream-shelf/) · [**Find Host**](https://shelfhost.netlify.app/) · [Releases](https://github.com/PranawKhandelwal/stream-shelf/releases) · [Checksums](SHA256SUMS)
 
 Stream Shelf is an independent adaptation of **[Simple HTTP Server (SHTTPS)](https://github.com/truefedex/shttps) by Fedir Tsapana (@truefedex)**. The original server modules and file manager make this project possible. This project is maintained separately by [PranawKhandelwal](https://github.com/PranawKhandelwal).
 
@@ -10,13 +10,21 @@ Stream Shelf is an independent adaptation of **[Simple HTTP Server (SHTTPS)](htt
 
 | Device | Download | Use |
 | --- | --- | --- |
-| Android phone or tablet with the files | [Host 5.0.5 APK](https://github.com/PranawKhandelwal/shelf/releases/download/v5.0.5/StreamShelfHost-5.0.5.apk) | Android 8+, ARMv7 or ARM64 |
-| Second Android device | [Receiver 5.0.1 APK](https://github.com/PranawKhandelwal/shelf/releases/download/v5.0.5/StreamShelfReceiver-5.0.1.apk) | Android 6+, ARMv7 or ARM64 |
-| PC, Mac or Chromebook | [Open the web finder](https://pranawkhandelwal.github.io/shelf/) | Browser only |
+| Android phone or tablet with the files | [Host 5.0.6 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.6/StreamShelfHost-5.0.6.apk) | Android 8+, ARMv7 or ARM64 |
+| Second Android device | [Receiver 5.0.1 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.6/StreamShelfReceiver-5.0.1.apk) | Android 6+, ARMv7 or ARM64 |
+| PC, Mac or Chromebook | [Open the web finder](https://shelfhost.netlify.app/) | Browser only |
 
-These are independently signed Android builds. Host 5.0.5 adds experimental PC discovery. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
+These are independently signed Android builds. Host 5.0.6 connects experimental PC discovery to the standalone Netlify finder. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
 
-Download the appropriate APK, compare its SHA-256 with [SHA256SUMS](SHA256SUMS), then open it on Android. If needed, allow installation for the app opening the APK and turn that permission off afterwards. On Windows, use `Get-FileHash .\StreamShelfHost-5.0.5.apk -Algorithm SHA256`.
+Download the appropriate APK, compare its SHA-256 with [SHA256SUMS](SHA256SUMS), then open it on Android. If needed, allow installation for the app opening the APK and turn that permission off afterwards. On Windows, use `Get-FileHash .\StreamShelfHost-5.0.6.apk -Algorithm SHA256`.
+
+## Screenshots
+
+The Host file browser in grid and list modes, captured in Chrome with sample filenames. Select an image to view it at full size.
+
+| Shared folders and media | Filtered documents |
+| --- | --- |
+| [![Folder grid](docs/library.png)](docs/library.png) | [![Document list](docs/documents.png)](docs/documents.png) |
 
 ## Share a folder
 
@@ -32,9 +40,9 @@ Open Receiver and use discovery on the matching HTTP port. Select a Host, open a
 
 ### On a computer
 
-Open **[pranawkhandelwal.github.io/shelf](https://pranawkhandelwal.github.io/shelf/)** and click **Find Host**. Allow local network access if prompted, then select **Open files**. For custom ports, expand the address section and set the port before using Find Host.
+Open **[pranawkhandelwal.github.io/shelf](https://shelfhost.netlify.app/)** and click **Find Host**. Allow local network access if prompted, then select **Open files**. For custom ports, expand the address section and set the port before using Find Host.
 
-The short local address **http://streamshelf.local:8080/** also works without internet when the device resolves multicast DNS. Host advertises the name on the selected interface while HTTP sharing is active. The finder requests a fixed marker at `/.well-known/stream-shelf`. Only that marker needs cross-origin access for discovery. The page does not upload your local address or file list. GitHub serves the public site and APK downloads.
+The short local address **http://streamshelf.local:8080/** also works without internet when the device resolves multicast DNS. Host advertises the name on the selected interface while HTTP sharing is active. The finder requests a fixed marker at `/.well-known/stream-shelf`. Only that marker needs cross-origin access for discovery. The separate Netlify finder does not upload your local address or file list. GitHub serves the public site and APK downloads.
 
 The finder checks one advertised name. It cannot enumerate every device on a subnet. Multiple Hosts, blocked multicast, browser restrictions or guest-network isolation can prevent discovery. Use the exact address shown in Host for additional devices, legacy SHTTPS, HTTPS or networks without multicast. The direct form accepts private IPv4 addresses. For other addresses use the browser address bar.
 
@@ -69,7 +77,7 @@ The original SHTTPS code supplies the HTTP server, Android storage integration, 
 | Browser page is incomplete | Use **Basic view** or append `?plain=1` to the folder address. Check storage access and the folder listing setting. |
 | Upload refused | Check write permission, available space and duplicate names. Drop whole directories in File manager. |
 | Video cannot play | Try Receiver, an external player or Copy link. Browser codec support varies. |
-| Incorrect version ordering | [Historical APKs and sources](https://github.com/PranawKhandelwal/shelf/releases/tag/archive-5) include early 5.1 and 5.2 experiments. They predate the rollback. Host 5.0.5 has Android version code 15. |
+| Incorrect version ordering | [Historical APKs and sources](https://github.com/PranawKhandelwal/stream-shelf/releases/tag/archive-5) include early 5.1 and 5.2 experiments. They predate the rollback. Host 5.0.6 has Android version code 16. |
 
 ## Build and relink
 
@@ -84,7 +92,7 @@ The script fetches dependencies, builds the modified modules, creates a local si
 
 - Android entry points are [Host.java](Host.java) and [Main.java](Main.java). [Analytics.java](Analytics.java) implements the dashboard.
 - [library-shell.html](library-shell.html) and [library.js](library.js) implement the local browser. [bundle.cjs](bundle.cjs) assembles the library and file manager.
-- [docs](docs) contains the public static site served by GitHub Pages. Changing the finder origin also requires updating the allowed origin on the marker response in FilesRequestHandler.java.
+- [docs](docs) contains the public static site served by GitHub Pages. The standalone finder is hosted separately on Netlify. Changing the finder origin also requires updating the allowed origin on the marker response in FilesRequestHandler.java.
 
 ## Credits and license
 
