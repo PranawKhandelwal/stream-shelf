@@ -1,6 +1,6 @@
 # Stream Shelf
 
-**Share a folder from Android. Watch it on a tablet or open it on a PC.** Stream Shelf connects devices on the same Wi-Fi or hotspot. The phone serves the files directly. A PC only needs a web browser.
+**Share a folder from Android or Windows.** Browse files and stream media on another device over your local network. Use the Android Receiver or a web browser to watch.
 
 [**Website and downloads**](https://pranawkhandelwal.github.io/stream-shelf/) · [**Find Host**](https://shelfhost.netlify.app/) · [Releases](https://github.com/PranawKhandelwal/stream-shelf/releases) · [Checksums](SHA256SUMS)
 
@@ -12,9 +12,10 @@ Stream Shelf is an independent adaptation of **[Simple HTTP Server (SHTTPS)](htt
 | --- | --- | --- |
 | Android phone or tablet with the files | [Host 5.0.8 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.8/StreamShelfHost-5.0.8.apk) | Android 8+, ARMv7 or ARM64 |
 | Second Android device | [Receiver 5.0.1 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.8/StreamShelfReceiver-5.0.1.apk) | Android 6+, ARMv7 or ARM64 |
-| PC, Mac or Chromebook | [Open the web finder](https://shelfhost.netlify.app/) | Browser only |
+| Windows PC with the files | [Windows Host 1.0 EXE](https://github.com/PranawKhandelwal/stream-shelf/releases/download/windows-v1.0.0/StreamShelfHost-Windows.exe) · [Setup](#share-from-windows) | Windows 10 or 11, x64 |
+| PC, Mac or Chromebook for viewing | [Open the web finder](https://shelfhost.netlify.app/) | Browser only |
 
-These are independently signed Android builds. Host 5.0.8 fixes repeated editor sign-in cooldowns and includes local Host discovery. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
+The Android APKs are independently signed. Host 5.0.8 fixes repeated editor sign-in cooldowns and includes local Host discovery. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
 
 Download the appropriate APK, compare its SHA-256 with [SHA256SUMS](SHA256SUMS), then open it on Android. If needed, allow installation for the app opening the APK and turn that permission off afterwards. On Windows, use `Get-FileHash .\StreamShelfHost-5.0.8.apk -Algorithm SHA256`.
 
@@ -26,7 +27,30 @@ The Host file browser in grid and list modes, captured in Chrome with sample fil
 | --- | --- |
 | [![Folder grid](docs/library.png)](docs/library.png) | [![Document list](docs/documents.png)](docs/documents.png) |
 
-## Share a folder
+## Share from Windows
+
+[Download Windows Host 1.0](https://github.com/PranawKhandelwal/stream-shelf/releases/download/windows-v1.0.0/StreamShelfHost-Windows.exe) · [Windows source ZIP](https://github.com/PranawKhandelwal/stream-shelf/releases/download/windows-v1.0.0/StreamShelfHost-Windows-source.zip) · [Release notes](https://github.com/PranawKhandelwal/stream-shelf/releases/tag/windows-v1.0.0)
+
+Windows Host is a portable, unsigned application for **Windows 10 and 11 x64**. It runs without an installer or background service. This release was compiled but has not been runtime-tested on Windows.
+
+1. Download the EXE. In PowerShell, open the folder containing it and run `Get-FileHash .\StreamShelfHost-Windows.exe -Algorithm SHA256`. Compare the result with the Windows EXE entry in [SHA256SUMS](SHA256SUMS).
+2. Open **StreamShelfHost-Windows.exe** and click **Choose folder**. Choose a dedicated local folder containing only the files you intend to share.
+3. Select the Wi-Fi, Ethernet or hotspot adapter connected to your other device. Choose **Refresh** if the network changed. Leave the port at **8080** for automatic discovery.
+4. Click **Start sharing**. If Windows Firewall prompts you, allow access only on a trusted private network.
+5. On another device, scan the QR code, open the displayed address in a browser, or select the PC in Android Receiver. Use **Copy address** to share the link. **Open in browser** opens the library on the PC.
+6. Click **Stop sharing** or close the window when finished.
+
+### Windows features and limits
+
+- **File browser and playback** — search, filter and sort files, switch between grid and list views, copy links, download files and seek through supported videos.
+- **Optional uploads** — enable uploads before starting the share. New files can be added without a password. Existing names are refused. Choose a drive with hard-link support, such as NTFS.
+- **Session activity** — view client and request counts, bytes sent and received, and errors. Counters reset with each new share.
+- **Local access** — anyone on the selected subnet can read shared files over unencrypted HTTP. Leave uploads off unless needed. Avoid public networks and never run unexpected uploads.
+- **Discovery** — the [web finder](https://shelfhost.netlify.app/) can identify a PC serving at `streamshelf.local:8080`. Windows Host 1.0 advertises itself without providing an Android-style directory of nearby Hosts. If names conflict or multicast is blocked, use the displayed IP address or QR code.
+
+To build Windows Host, extract the [Windows source ZIP](https://github.com/PranawKhandelwal/stream-shelf/releases/download/windows-v1.0.0/StreamShelfHost-Windows-source.zip) and follow its **README.txt**. It contains the Go source, embedded browser, build instructions and third-party licenses. GitHub’s automatic source archives for the release contain the Android repository.
+
+## Share a folder from Android
 
 1. Connect both devices to the same Wi-Fi, or enable a hotspot on one and join it from the other.
 2. Open **Host**. Choose a folder and grant access. Start with a small media folder. Whole internal storage sharing exposes all files Android allows the app to read.
@@ -61,7 +85,7 @@ A Host 5.0.6 at the default address can only identify itself. The directory requ
 
 The original SHTTPS code supplies the HTTP server, Android storage integration, WebDAV, authentication and file-management foundations. See the [upstream revision](https://github.com/truefedex/shttps/tree/9a683591fe5b74a6f5a9e5540399b42bdeaf50f5) and [modified modules](shttps).
 
-## Access and privacy
+## Android access and privacy
 
 - Use a trusted LAN. Allowed clients can browse and stream without signing in. An editor login does **not** make shared files private.
 - Enable **Allow uploads** only for a writable folder. Guests can create new files without a password. Use editor credentials to modify existing files. Restrict allowed client addresses when necessary.
@@ -80,7 +104,7 @@ The original SHTTPS code supplies the HTTP server, Android storage integration, 
 | Video cannot play | Try Receiver, an external player or Copy link. Browser codec support varies. |
 | Incorrect version ordering | [Historical APKs and sources](https://github.com/PranawKhandelwal/stream-shelf/releases/tag/archive-5) include early 5.1 and 5.2 experiments. They predate the rollback. Host 5.0.8 has Android version code 18. |
 
-## Build and relink
+## Build and relink the Android apps
 
 Use Windows PowerShell 7, JDK 17, Android SDK platform 35 and Android build tools 35. Place the unpacked JDK in a `jdk-*` subdirectory, platform files in `android-35` and build tools in `android-15`. The latter is the directory name expected by the scripts. Install Node.js to rebuild web assets.
 
