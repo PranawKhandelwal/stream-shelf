@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Objects;
 
 public class FilesRequestHandler extends StaticFileRequestHandler {
+    public static volatile String nearbyShelfHosts;
     public static final String EDITING_NOT_ALLOWED = "Editing not allowed";
     final String template, library;
 
@@ -93,7 +94,10 @@ public class FilesRequestHandler extends StaticFileRequestHandler {
         }
 
         if (Request.METHOD_GET.equals(request.method) && "/.well-known/stream-shelf".equals(request.path)) {
-            byte[] marker="stream-shelf-v1".getBytes(StandardCharsets.UTF_8);
+            String directory=nearbyShelfHosts;
+            boolean list=request.queryParams.containsKey("peers") && directory!=null
+                && "https://shelfhost.netlify.app".equals(request.headers.get("origin"));
+            byte[] marker=(list?directory:"stream-shelf-v1").getBytes(StandardCharsets.UTF_8);
             Response reply=new Response("text/plain",marker.length,new java.io.ByteArrayInputStream(marker));
             reply.headers.add("Access-Control-Allow-Origin","https://shelfhost.netlify.app");
             reply.headers.add("Cache-Control","no-store");

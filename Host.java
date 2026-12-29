@@ -1,6 +1,7 @@
 package local.stream.shelf;
 import android.app.*;
 import com.phlox.server.Traffic;
+import com.phlox.simpleserver.handlers.main.FilesRequestHandler;
 import android.os.*;
 import android.content.*;
 import android.net.*;
@@ -187,7 +188,22 @@ public class Host extends Frame {
  static class Web{
   private javax.jmdns.JmDNS dns;
   private android.net.wifi.WifiManager.MulticastLock multicast;
-  private boolean stopped;
+  private volatile boolean stopped;
+  private void publishNearby(javax.jmdns.JmDNS local,int port) throws Exception {
+   while(!stopped){
+    JSONArray peers=new JSONArray();
+    for(javax.jmdns.ServiceInfo service:local.list("_streamshelf._tcp.local.",1200)){
+     String server=service.getServer();
+     if(server==null||!server.matches("(?i)streamshelf(-[0-9]+)?[.]local[.]?")||service.getPort()<1||service.getPort()>65535)continue;
+     if(service.getInet4Addresses().length==0)continue;
+     peers.put(new JSONObject().put("name",server.replaceFirst("[.]$","")).put("port",service.getPort()));
+     if(peers.length()>=128)break;
+    }
+    String data=new JSONObject().put("service","stream-shelf-v1").put("ip",addr).put("peers",peers).toString();
+    synchronized(this){if(stopped)return;FilesRequestHandler.nearbyShelfHosts=data;}
+    Thread.sleep(5000);
+   }
+  }
   private void advertise(int port){
    new Thread(()->{
     try{
@@ -202,11 +218,13 @@ public class Host extends Frame {
       dns=local;
      }
      local.registerService(javax.jmdns.ServiceInfo.create("_streamshelf._tcp.local.","Stream Shelf",port,"version=1"));
+     try{publishNearby(local,port);}catch(Exception ignored){if(!stopped)log("Nearby list unavailable");}
     }catch(Exception|LinkageError e){closeDiscovery();log("Local name unavailable. Use the IP address.");}
    },"Shelf discovery").start();
   }
   private synchronized void closeDiscovery(){
    stopped=true;
+   FilesRequestHandler.nearbyShelfHosts=null;
    if(multicast!=null && multicast.isHeld())multicast.release();
    if(dns!=null)try{dns.close();}catch(Exception ignored){}
    dns=null;
