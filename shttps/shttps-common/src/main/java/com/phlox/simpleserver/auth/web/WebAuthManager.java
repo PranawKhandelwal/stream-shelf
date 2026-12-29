@@ -14,20 +14,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
+import com.phlox.simpleserver.auth.LoginThrottle;
 
 public class WebAuthManager implements AuthManager {
     public static final String CONTEXT_KEY_WEB_AUTH_USER = "web_auth_user";
     public static final String COOKIE_KEY_SESSION_ID = "SESSION_ID";
 
-    private static final long INITIAL_BACKOFF_MS = 1000; // 1 second
-    private static final long MAX_BACKOFF_MS = 30000; // 30 seconds
-    private static final long BACKOFF_RESET_MS = 300000; // 5 minutes
+    private final LoginThrottle throttle = new LoginThrottle();
     private final @NotNull UserStore userStore;
     protected @NotNull SessionManager sessionManager;
 
-    private final AtomicLong failedAttempts = new AtomicLong(0);
-    private volatile long lastAttemptTime = 0;
 
     private final @NotNull GuestUserCache guestCache;
 
@@ -74,44 +70,28 @@ public class WebAuthManager implements AuthManager {
         return null;
     }
 
-    public User login(RequestContext context, Request request) {
+    public synchronized User login(RequestContext context, Request request) {
         String username = request.urlEncodedPostParams.get("username");
         String passwordHash = request.urlEncodedPostParams.get("password");
         if (username == null || passwordHash == null) {
             return null;
         }
 
-        // Check if we need to apply backoff
-        long currentTime = System.currentTimeMillis();
-        long timeSinceLastAttempt = currentTime - lastAttemptTime;
-
-        if (timeSinceLastAttempt > BACKOFF_RESET_MS) {
-            failedAttempts.set(0);
-        } else if (failedAttempts.get() > 0) {
-            //prevent brute force attacks: double the backoff time each time
-            long backoffTime = Math.min(INITIAL_BACKOFF_MS * (1L << (failedAttempts.get() - 1)), MAX_BACKOFF_MS);
-            if (timeSinceLastAttempt < backoffTime) {
-                throw new AuthenticationException("Too many failed attempts. Please try again later.",
-                        backoffTime - timeSinceLastAttempt);
-            }
-        }
-
+        throttle.check(request.hostAddress);
         try {
             User user = userStore.authenticate(username, Objects.requireNonNull(Utils.sha256(passwordHash)));
             if (user != null) {
-                failedAttempts.set(0);
+                throttle.succeeded(request.hostAddress);
                 user.lastLogin = System.currentTimeMillis();
                 userStore.update(user.identity, User.FIELD_LAST_LOGIN, user.lastLogin);
                 context.data.put(CONTEXT_KEY_WEB_AUTH_USER, user);
                 return user;
             }
 
-            failedAttempts.incrementAndGet();
-            lastAttemptTime = currentTime;
+            throttle.failed(request.hostAddress);
             return null;
         } catch (Exception e) {
-            failedAttempts.incrementAndGet();
-            lastAttemptTime = currentTime;
+            throttle.failed(request.hostAddress);
             return null;
         }
     }

@@ -14,17 +14,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicLong;
+import com.phlox.simpleserver.auth.LoginThrottle;
 
 public class BasicAuthManager implements AuthManager {
     public static final String CONTEXT_KEY_BASIC_AUTH_USER = "basic_auth_user";
-    private static final long INITIAL_BACKOFF_MS = 1000; // 1 second
-    private static final long MAX_BACKOFF_MS = 30000; // 30 seconds
-    private static final long BACKOFF_RESET_MS = 300000; // 5 minutes
+    private final LoginThrottle throttle = new LoginThrottle();
     
-    private volatile long lastAttemptTime = 0;
     private final UserStore userStore;
-    private final AtomicLong failedAttempts = new AtomicLong(0);
 
     private final GuestUserCache guestCache;
 
@@ -54,7 +50,7 @@ public class BasicAuthManager implements AuthManager {
     }
 
     @Override
-    public User authenticate(RequestContext context, Request request) {
+    public synchronized User authenticate(RequestContext context, Request request) {
         String authorization = request.headers.get(Request.HEADER_AUTHORIZATION);
         if (authorization == null || !authorization.toLowerCase().startsWith("basic")) {
             User guestUser = guestUser();
@@ -65,21 +61,7 @@ public class BasicAuthManager implements AuthManager {
             return null;
         }
 
-        // Check if we need to apply backoff
-        long currentTime = System.currentTimeMillis();
-        long timeSinceLastAttempt = currentTime - lastAttemptTime;
-        
-        if (timeSinceLastAttempt > BACKOFF_RESET_MS) {
-            failedAttempts.set(0);
-        } else if (failedAttempts.get() > 0) {
-            //prevent brute force attacks: double the backoff time each time
-            long backoffTime = Math.min(INITIAL_BACKOFF_MS * (1L << (failedAttempts.get() - 1)), MAX_BACKOFF_MS);
-            if (timeSinceLastAttempt < backoffTime) {
-                throw new AuthenticationException("Too many failed attempts. Please try again later.",
-                        backoffTime - timeSinceLastAttempt);
-            }
-        }
-
+        throttle.check(request.hostAddress);
         try {
             String base64Credentials = authorization.substring("Basic".length()).trim();
             byte[] credDecoded = Base64.decode(base64Credentials);
@@ -98,17 +80,15 @@ public class BasicAuthManager implements AuthManager {
             assert passwordHash != null;
             User user = userStore.authenticate(username, passwordHash);
             if (user != null) {
-                failedAttempts.set(0);
+                throttle.succeeded(request.hostAddress);
                 context.data.put(CONTEXT_KEY_BASIC_AUTH_USER, user);
                 return user;
             }
 
-            failedAttempts.incrementAndGet();
-            lastAttemptTime = currentTime;
+            throttle.failed(request.hostAddress);
             return null;
         } catch (Exception e) {
-            failedAttempts.incrementAndGet();
-            lastAttemptTime = currentTime;
+            throttle.failed(request.hostAddress);
             return null;
         }
     }

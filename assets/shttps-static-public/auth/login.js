@@ -1,8 +1,8 @@
 function simpleHash(str) {
     // FNV-1a hash
     let h = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
+    for (const byte of new TextEncoder().encode(str)) {
+        h ^= byte;
         h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
     }
     return h >>> 0; // Convert to unsigned 32-bit integer
@@ -108,6 +108,11 @@ function isRateLimited(response) {
 
 // Handle rate limited response
 async function handleRateLimitedResponse(response, errorElementId) {
+    const seconds = Number(response.headers.get('Retry-After'));
+    if (response.status === 429 && seconds > 0 && errorElementId === 'errorMessage') {
+        showRateLimitMessage(errorElementId, 'Editor sign-in paused. Retry in ' + seconds + (seconds === 1 ? ' second.' : ' seconds.'));
+        return;
+    }
     const text = await response.text();
     let message = 'Too many requests. Please try again later.';
     
@@ -129,6 +134,7 @@ async function handleLogin(event) {
     event.preventDefault();
     
     const form = event.target;
+    if (form.dataset.busy) return;
     const errorMessage = document.getElementById('errorMessage');
     hideMessages();
     
@@ -143,6 +149,7 @@ async function handleLogin(event) {
     data.append('username', username);
     data.append('password', hashedPassword);
     
+    form.dataset.busy = '1';
     try {
         const response = await fetch('/api/user/login', {
             method: 'POST',
@@ -163,7 +170,7 @@ async function handleLogin(event) {
         }
     } catch (error) {
         showErrorMessage('errorMessage', 'An error occurred. Please try again.');
-    }
+    } finally { delete form.dataset.busy; }
 }
 
 async function handleRegister(event) {

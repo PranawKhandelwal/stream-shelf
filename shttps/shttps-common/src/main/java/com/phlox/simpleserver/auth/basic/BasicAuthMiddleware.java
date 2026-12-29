@@ -23,7 +23,11 @@ public class BasicAuthMiddleware implements Middleware {
         try {
             user = authManager.authenticate(context, request);
         } catch (AuthenticationException e) {
-            return e.toResponse();
+            // A browser may replay expired Basic credentials on every media request.
+            // Use the existing guest policy only. Editor-only routes still get 429.
+            user = com.phlox.simpleserver.auth.SharedFiles.guest(context, request,
+                    BasicAuthManager.CONTEXT_KEY_BASIC_AUTH_USER);
+            if (user == null) return e.toResponse();
         }
         if(user==null)user=com.phlox.simpleserver.auth.SharedFiles.guest(context,request,BasicAuthManager.CONTEXT_KEY_BASIC_AUTH_USER);
         if (user == null) {
