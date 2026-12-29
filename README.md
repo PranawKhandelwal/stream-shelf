@@ -10,13 +10,13 @@ Stream Shelf is an independent adaptation of **[Simple HTTP Server (SHTTPS)](htt
 
 | Device | Download | Use |
 | --- | --- | --- |
-| Android phone or tablet with the files | [Host 5.0.7 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.7/StreamShelfHost-5.0.7.apk) | Android 8+, ARMv7 or ARM64 |
-| Second Android device | [Receiver 5.0.1 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.7/StreamShelfReceiver-5.0.1.apk) | Android 6+, ARMv7 or ARM64 |
+| Android phone or tablet with the files | [Host 5.0.8 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.8/StreamShelfHost-5.0.8.apk) | Android 8+, ARMv7 or ARM64 |
+| Second Android device | [Receiver 5.0.1 APK](https://github.com/PranawKhandelwal/stream-shelf/releases/download/v5.0.8/StreamShelfReceiver-5.0.1.apk) | Android 6+, ARMv7 or ARM64 |
 | PC, Mac or Chromebook | [Open the web finder](https://shelfhost.netlify.app/) | Browser only |
 
-These are independently signed Android builds. Host 5.0.7 adds an experimental local directory of advertised Stream Shelf Hosts. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
+These are independently signed Android builds. Host 5.0.8 fixes repeated editor sign-in cooldowns and includes local Host discovery. Device compatibility and end-to-end browser discovery have not been verified on physical devices for this release.
 
-Download the appropriate APK, compare its SHA-256 with [SHA256SUMS](SHA256SUMS), then open it on Android. If needed, allow installation for the app opening the APK and turn that permission off afterwards. On Windows, use `Get-FileHash .\StreamShelfHost-5.0.7.apk -Algorithm SHA256`.
+Download the appropriate APK, compare its SHA-256 with [SHA256SUMS](SHA256SUMS), then open it on Android. If needed, allow installation for the app opening the APK and turn that permission off afterwards. On Windows, use `Get-FileHash .\StreamShelfHost-5.0.8.apk -Algorithm SHA256`.
 
 ## Screenshots
 
@@ -42,9 +42,9 @@ Open Receiver and use discovery on the matching HTTP port. Select a Host, open a
 
 Open **[shelfhost.netlify.app](https://shelfhost.netlify.app/)** and allow local network access if prompted. No button is required to start discovery. Select **Open** beside a Host to browse it. The list refreshes every 25 seconds while the page is visible. You can also refresh immediately.
 
-For automatic discovery, start an HTTP Host 5.0.7 on port **8080** first. The browser needs to resolve **http://streamshelf.local:8080/**. That Host uses multicast DNS to collect other Stream Shelf HTTP services on its network, including other ports. The finder requests the local directory at /.well-known/stream-shelf?peers=1. It shows the responding Host and the advertised names and ports reported by that device. Advertisements may be stale. Only the responding Host is confirmed reachable. The website does not send the list or your shared files to Netlify.
+For automatic discovery, start an HTTP Host 5.0.7 or later on port **8080** first. The browser needs to resolve **http://streamshelf.local:8080/**. That Host uses multicast DNS to collect other Stream Shelf HTTP services on its network, including other ports. The finder requests the local directory at /.well-known/stream-shelf?peers=1. It shows the responding Host and the advertised names and ports reported by that device. Advertisements may be stale. Only the responding Host is confirmed reachable. The website does not send the list or your shared files to Netlify.
 
-A Host 5.0.6 at the default address can only identify itself. Update the devices to 5.0.7 to use the directory. If your browser blocks local access, multicast is unavailable, or the default address cannot be reached, use the Host QR code, QR image, or direct address options. For HTTPS or original SHTTPS, use a direct connection. QR images are decoded in the browser.
+A Host 5.0.6 at the default address can only identify itself. The directory requires 5.0.7 or later. If your browser blocks local access, multicast is unavailable, or the default address cannot be reached, use the Host QR code, QR image, or direct address options. For HTTPS or original SHTTPS, use a direct connection. QR images are decoded in the browser.
 
 ## What changed from upstream
 
@@ -75,9 +75,10 @@ The original SHTTPS code supplies the HTTP server, Android storage integration, 
 | --- | --- |
 | Finder cannot confirm Host | Allow local network access, check the port and try the displayed IP. Check guest isolation, VPN routing and hotspot client restrictions. |
 | Browser page is incomplete | Use **Basic view** or append `?plain=1` to the folder address. Check storage access and the folder listing setting. |
+| Editor sign-in paused | Wait for the displayed retry interval. If your browser has saved an outdated editor password, update it before retrying. Host 5.0.8 isolates cooldowns by client IP and keeps guest file access available. |
 | Upload refused | Check write permission, available space and duplicate names. Drop whole directories in File manager. |
 | Video cannot play | Try Receiver, an external player or Copy link. Browser codec support varies. |
-| Incorrect version ordering | [Historical APKs and sources](https://github.com/PranawKhandelwal/stream-shelf/releases/tag/archive-5) include early 5.1 and 5.2 experiments. They predate the rollback. Host 5.0.7 has Android version code 17. |
+| Incorrect version ordering | [Historical APKs and sources](https://github.com/PranawKhandelwal/stream-shelf/releases/tag/archive-5) include early 5.1 and 5.2 experiments. They predate the rollback. Host 5.0.8 has Android version code 18. |
 
 ## Build and relink
 
@@ -101,4 +102,5 @@ The script fetches dependencies, builds the modified modules, creates a local si
 - **ZXing authors**, QR codes, [Apache 2.0](assets/zxing.txt). **Android Open Source Project**, AndroidX, and **JetBrains**, Kotlin runtime, [Apache 2.0](baseassets/apache.txt).
 - **JmDNS contributors**, [JmDNS 3.6.1](https://github.com/jmdns/jmdns), [Apache 2.0](baseassets/apache.txt). **QOS.ch**, SLF4J 2.0.7, [MIT](assets/slf4j-license.txt).
 - **Arjun Barrett**, fflate, [MIT](assets/shttps-static-public/fflate-license.txt). **Paul S. Hawke, Jarno Elonen and Konstantinos Togias**, [NanoHTTPD notice](assets/nano-license.txt).
+
 
