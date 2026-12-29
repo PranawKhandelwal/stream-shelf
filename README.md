@@ -40,7 +40,7 @@ Open Receiver and use discovery on the matching HTTP port. Select a Host, open a
 
 ### On a computer
 
-Open **[pranawkhandelwal.github.io/shelf](https://shelfhost.netlify.app/)** and click **Find Host**. Allow local network access if prompted, then select **Open files**. For custom ports, expand the address section and set the port before using Find Host.
+Open **[shelfhost.netlify.app](https://shelfhost.netlify.app/)** and click **Find Host**. Allow local network access if prompted, then select **Open files**. For custom ports, expand the address section and set the port before using Find Host.
 
 The short local address **http://streamshelf.local:8080/** also works without internet when the device resolves multicast DNS. Host advertises the name on the selected interface while HTTP sharing is active. The finder requests a fixed marker at `/.well-known/stream-shelf`. Only that marker needs cross-origin access for discovery. The separate Netlify finder does not upload your local address or file list. GitHub serves the public site and APK downloads.
 
@@ -101,3 +101,4 @@ The script fetches dependencies, builds the modified modules, creates a local si
 - **ZXing authors**, QR codes, [Apache 2.0](assets/zxing.txt). **Android Open Source Project**, AndroidX, and **JetBrains**, Kotlin runtime, [Apache 2.0](baseassets/apache.txt).
 - **JmDNS contributors**, [JmDNS 3.6.1](https://github.com/jmdns/jmdns), [Apache 2.0](baseassets/apache.txt). **QOS.ch**, SLF4J 2.0.7, [MIT](assets/slf4j-license.txt).
 - **Arjun Barrett**, fflate, [MIT](assets/shttps-static-public/fflate-license.txt). **Paul S. Hawke, Jarno Elonen and Konstantinos Togias**, [NanoHTTPD notice](assets/nano-license.txt).
+
