@@ -72,7 +72,7 @@ public abstract class Frame extends Activity {
   for(int j=0;j<items.length;j++){int i=j;boolean on=j==active;LinearLayout b=layout(wide);b.setGravity(wide?19:17);int c=on?(wide?accent:ink):(wide?sub:white);
    if(wide){nav.addView(b,-1,dp(50));gap(nav,5);}else nav.addView(b,new LinearLayout.LayoutParams(0,-1,1));
    if(on)b.setBackground(box(wide?0xbbffffff:white,26));icon(b,items[i],c,0,wide?40:26);txt(b,items[i],wide?15:11,c,on);click(b,()->go(i));}
-  if(wide){nav.addView(new Space(this),new LinearLayout.LayoutParams(-1,0,1));txt(nav,items[0].equals("Share")?"Stream Shelf Host":"Stream Shelf",13,sub,true);txt(nav,items[0].equals("Share")?"Version 5.0.4":"Version 5.0.1",12,sub,false);}
+  if(wide){nav.addView(new Space(this),new LinearLayout.LayoutParams(-1,0,1));txt(nav,items[0].equals("Share")?"Stream Shelf Host":"Stream Shelf",13,sub,true);txt(nav,items[0].equals("Share")?"Version 5.0.5":"Version 5.0.1",12,sub,false);}
   root=layout(false);pad(root,wide?24:16,wide?18:12);
   if(scroll){ScrollView sc=new ScrollView(this);body.addView(sc,-1,-1);sc.addView(root);}else body.addView(root,-1,-1);
   if(title!=null){txt(root,title,wide?31:26,ink,true);gap(root,12);}

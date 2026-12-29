@@ -77,6 +77,7 @@ public class Host extends Frame {
   LinearLayout local=row(root);pill(local,"Open local file",accent,white,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),511));gap(local,7);LinearLayout tools=local;pill(tools,"Activity log",soft,accent,()->new AlertDialog.Builder(this).setTitle("Host activity").setMessage(history()).setPositiveButton("Close",null).show());gap(tools,6);if(live)pill(row(root),"Open browser",soft,accent,()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(w.url))));gap(root,10);LinearLayout banner=card(root,colors[1]);banner.setBackground(new Art(live?colors[3]:colors[1]));
   LinearLayout state=row(banner);icon(state,"Share",ink,0xccffffff,38);gap(state,9);txt(state,live?"Sharing now":addr.isEmpty()?"No local connection":"Sharing off",16,ink,true);
   gap(banner,7);txt(banner,live?w.url:addr.isEmpty()?"Join Wi-Fi or start a hotspot":uri.isEmpty()?"Select a folder":"Ready to share",wide?27:21,ink,true);
+  if(live&&w.url.startsWith("http:"))txt(banner,"PC finder  ·  pranawkhandelwal.github.io/shelf",14,ink,false);
   if(live){Chronometer timer=new Chronometer(this);timer.setBase(w.started);timer.setFormat("Live for %s");timer.setTextColor(ink);timer.start();banner.addView(timer);}
   else txt(banner,addr.isEmpty()?"Join the same network as the player.":"Port "+port+"   ·   "+addr,15,ink,false);
   if(!live&&!addr.isEmpty()){LocalLinks.Link chosenLink=LocalLinks.selected(this,addr);if(chosenLink!=null){gap(banner,8);pill(banner,"Network  ·  "+chosenLink.iface+"   ▾",white,accent,this::selectLink);}}gap(banner,12);LinearLayout r=row(banner);
@@ -184,6 +185,32 @@ public class Host extends Frame {
  }
  static volatile boolean starting;
  static class Web{
+  private javax.jmdns.JmDNS dns;
+  private android.net.wifi.WifiManager.MulticastLock multicast;
+  private boolean stopped;
+  private void advertise(int port){
+   new Thread(()->{
+    try{
+     synchronized(this){
+      if(stopped)return;
+      android.net.wifi.WifiManager wifi=(android.net.wifi.WifiManager)app.getSystemService(Context.WIFI_SERVICE);
+      if(wifi!=null){multicast=wifi.createMulticastLock("StreamShelf");multicast.acquire();}
+     }
+     javax.jmdns.JmDNS local=javax.jmdns.JmDNS.create(java.net.InetAddress.getByName(addr),"streamshelf");
+     synchronized(this){
+      if(stopped){local.close();return;}
+      dns=local;
+     }
+     local.registerService(javax.jmdns.ServiceInfo.create("_streamshelf._tcp.local.","Stream Shelf",port,"version=1"));
+    }catch(Exception|LinkageError e){closeDiscovery();log("Local name unavailable. Use the IP address.");}
+   },"Shelf discovery").start();
+  }
+  private synchronized void closeDiscovery(){
+   stopped=true;
+   if(multicast!=null && multicast.isHeld())multicast.release();
+   if(dns!=null)try{dns.close();}catch(Exception ignored){}
+   dns=null;
+  }
   long started=SystemClock.elapsedRealtime();String addr,url,iface;Context app;String prefName;Traffic traffic;
   Web(Context ctx,String ip,int port,String dir,SharedPreferences p)throws Exception{
    init(ctx);app=ctx.getApplicationContext();addr=ip;boolean tls=p.getBoolean("tls",false);url=(tls?"https":"http")+"://"+ip+":"+port+"/";
@@ -202,8 +229,8 @@ public class Host extends Frame {
    String limit=p.getString("limit","");cfg.setGlobalRateLimit(limit.isEmpty()?0:Integer.parseInt(limit));cfg.setRateLimiterTrustToIPHeaders(false);
    cfg.setDatabaseEnabled(auth&&p.getBoolean("db",false));cfg.setDatabasePath(new File(ctx.getFilesDir(),"shelf.sqlite").getAbsolutePath());cfg.setAllowDatabaseCustomSqlRemoteApi(false);cfg.setAllowDatabaseTableDataEditingApi(false);
    cfg.setChannelsEnabled(p.getBoolean("channels",false));cfg.setAllowDynamicChannelCreation(p.getBoolean("channels",false));
-   engine.notifyConfigChanged();engine=SHTTPSApp.getInstance();engine.initIO();Traffic previous=Traffic.current;traffic=new Traffic();Traffic.current=traffic;try{engine.startServer();}catch(Exception ex){Traffic.current=previous;throw ex;}log("Started "+url);
+   engine.notifyConfigChanged();engine=SHTTPSApp.getInstance();engine.initIO();Traffic previous=Traffic.current;traffic=new Traffic();Traffic.current=traffic;try{engine.startServer();}catch(Exception ex){Traffic.current=previous;throw ex;}log("Started "+url);if(!tls)advertise(port);
   }
-  void stop(){engine.stopServer();traffic.finish();Analytics.record(app,prefName,traffic.snapshot(60));engine.setDatabase(null);log("Sharing stopped");}
+  void stop(){engine.stopServer();closeDiscovery();traffic.finish();Analytics.record(app,prefName,traffic.snapshot(60));engine.setDatabase(null);log("Sharing stopped");}
  }
 }

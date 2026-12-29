@@ -92,6 +92,13 @@ public class FilesRequestHandler extends StaticFileRequestHandler {
             }
         }
 
+        if (Request.METHOD_GET.equals(request.method) && "/.well-known/stream-shelf".equals(request.path)) {
+            byte[] marker="stream-shelf-v1".getBytes(StandardCharsets.UTF_8);
+            Response reply=new Response("text/plain",marker.length,new java.io.ByteArrayInputStream(marker));
+            reply.headers.add("Access-Control-Allow-Origin","https://pranawkhandelwal.github.io");
+            reply.headers.add("Cache-Control","no-store");
+            return reply;
+        }
         String destPath = request.path;
         DocumentFile root = config.getRootDir();
         User user = checkUser(context);

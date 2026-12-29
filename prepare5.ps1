@@ -2,6 +2,8 @@ $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 New-Item -ItemType Directory -Force core,app4,dex4,libs4 | Out-Null
 $central='https://repo.maven.apache.org/maven2'
+curl.exe -fsSL "$central/org/jmdns/jmdns/3.6.1/jmdns-3.6.1.jar" -o jmdns.jar
+curl.exe -fsSL "$central/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar" -o slf4j.jar
 $google='https://dl.google.com/dl/android/maven2/com/android/tools'
 curl.exe -fsSL "$central/org/jetbrains/annotations/26.0.2/annotations-26.0.2.jar" -o ann.jar
 curl.exe -fsSL "$central/com/guardsquare/proguard-annotations/7.7.0/proguard-annotations-7.7.0.jar" -o pg.jar
