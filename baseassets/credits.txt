@@ -1,0 +1,6 @@
+Stream Shelf uses VideoLAN LibVLC Android 3.7.8, licensed under LGPL 2.1.
+Java bindings source is bundled in libvlc-sources.jar.
+LibVLC JNI revision 0c32e70 at https://code.videolan.org/videolan/libvlcjni
+VLC core revision 9a9dea46d6 at https://code.videolan.org/videolan/vlc
+See lgpl.txt for the license. A replacement AAR can be supplied to the build scripts.
+AndroidX collection and lifecycle are copyright The Android Open Source Project, Apache 2.0.
